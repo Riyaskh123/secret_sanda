@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function path(c, id) { return /databases/$(db)/documents/$(c)/$(id); }
+    function open() { return get(path('settings','game')).data.drawOpen == true; }
+
+    match /settings/{id} { allow read: if signedIn(); }
+    match /members/{uid} {
+      allow read: if signedIn();
+      allow create: if request.auth.uid == uid && !open() && request.resource.data.drawn == false;
+      allow update: if request.auth.uid == uid && request.resource.data.drawn == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['drawn'])
+        && existsAfter(path('picks', uid));
+    }
+    match /picks/{uid} {
+      allow get: if request.auth.uid == uid;
+      allow create: if request.auth.uid == uid && open()
+        && request.resource.data.friendId != uid
+        && exists(path('members', request.resource.data.friendId))
+        && !exists(path('taken', request.resource.data.friendId))
+        && existsAfter(path('taken', request.resource.data.friendId));
+    }
+    match /taken/{friendId} {
+      allow get: if signedIn();
+      allow create: if signedIn() && !exists(path('picks', request.auth.uid))
+        && getAfter(path('picks', request.auth.uid)).data.friendId == friendId;
+    }
+  }
+}

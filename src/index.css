@@ -1,0 +1,12 @@
+@import "tailwindcss";
+body { font-family: Nunito, sans-serif; background: linear-gradient(#700303 10%, #13315c 50%, #1d4e6b); min-height: 100vh; color: #fdfcf7; }
+h1, h2 { font-family: "Mountains of Christmas", cursive; }
+.flake { position: fixed; top: -5vh; pointer-events: none; animation: fall linear infinite; }
+@keyframes fall { to { transform: translate(4vw, 110vh) rotate(360deg); } }
+.swing { transform-origin: top center; animation: swing 3s ease-in-out infinite alternate; }
+@keyframes swing { from { rotate: -9deg; } to { rotate: 9deg; } }
+.shake { animation: shake .35s linear infinite; }
+@keyframes shake { 25% { rotate: -12deg; } 75% { rotate: 12deg; } }
+.pop { animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes pop { from { scale: 0; } }
+@media (prefers-reduced-motion: reduce) { .flake { display: none; } .swing, .shake, .pop { animation: none; } }
